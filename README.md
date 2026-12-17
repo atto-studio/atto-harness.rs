@@ -1,42 +1,44 @@
 # atto-harness.rs
 
-Model-independent agent harness for [Atto Studio](https://github.com/atto-studio), a native Rust IDE and model-independent AI coding harness.
+Model-independent agent harness for [Atto Studio](https://github.com/atto-studio).
 
-## Status
-
-Design and bootstrap phase. The capabilities below are planned, not implemented or verified. No production release or passing CI is claimed.
+> Status: documentation/bootstrap only. All capabilities and tests below are proposed requirements, not verified implementations. No release or build instructions exist yet.
 
 ## Scope and ownership
 
-Owns inference/tool loop, not desktop rendering or model weights.
+Owns inference/tool loop; consumes agent lifecycle, providers and sandbox; no desktop dependencies.
 
 ## Planned capabilities
 
-- Streaming inference and bounded context compaction
-- Typed tool registry, authorization and cancellation
-- Durable checkpoints, budgets and recovery
+- Streaming inference, context selection and compaction.
+- Typed tools, budgets, cancellation and checkpoints.
+- Headless operation and replayable event records.
 
-## First implementation milestone
+## Security and correctness requirements
 
-Scripted model completes a tool loop; denied tools never execute and cancellation releases resources.
+Treat model output and retrieved content as untrusted; authorize each tool at execution; never blindly retry ambiguous side effects. Fail closed on invalid input or missing authorization. Record actionable errors without secrets.
 
-## Ecosystem
+## Initial acceptance criteria
 
-- [Desktop IDE](https://github.com/atto-studio/atto-studio.rs): first-class source, agent chat and terminal tabs.
-- [Harness](https://github.com/atto-studio/atto-harness.rs) and [agent runtime](https://github.com/atto-studio/atto-agent.rs): reusable headless execution.
-- [Protocol](https://github.com/atto-studio/atto-studio-protocol.rs): versioned internal contracts.
-- [Atto language and tooling](https://github.com/atto-lang): canonical syntax, compiler, indexing and developer services.
+Scripted provider completes a tool loop; denial, timeout, malformed arguments and crash recovery tests. Record exact source revisions, commands, platform and actual outcomes; distinguish VERIFIED, FAILED and NOT_EXECUTED.
 
-## Engineering principles
+## Dependencies and integration
 
-Local-first, model-independent, explicit permissions, bounded resources, recoverable state and reproducible evidence. Keep desktop components in one Rust workspace. Target macOS, Linux and Windows where applicable; platform support must be demonstrated by tests.
+- [Desktop IDE](https://github.com/atto-studio/atto-studio.rs)
+- [Harness](https://github.com/atto-studio/atto-harness.rs)
+- [Agent runtime](https://github.com/atto-studio/atto-agent.rs)
+- [Internal protocol](https://github.com/atto-studio/atto-studio-protocol.rs)
+- [Atto language and tooling](https://github.com/atto-lang): canonical syntax and upstream compiler services.
 
-## Development roadmap
+Links identify integration boundaries, not released dependencies. Pin compatible revisions once interfaces exist.
 
-1. Establish repository documentation (this pass).
-2. Define interfaces, architecture, fixtures and minimal buildable scaffolding.
-3. Implement and qualify the first milestone with executable positive and negative tests.
+## Roadmap
 
-## Contributing
+1. Define architecture, interfaces and threat model.
+2. Create minimal buildable scaffolding and deterministic fixtures.
+3. Implement acceptance criteria and negative tests.
+4. Qualify applicable macOS, Linux and Windows targets, including ARM64 and x86-64, before claiming support.
 
-Use focused pull requests with tests and documented limitations. Do not claim support without execution evidence. Licensing and contribution policies will be established separately.
+## Contributing and licensing
+
+Use focused pull requests with reproducible evidence. Do not commit secrets or private source. Report suspected vulnerabilities privately to maintainers rather than publishing exploit details. License selection and a dedicated disclosure channel remain pending; public visibility is not a license grant.
