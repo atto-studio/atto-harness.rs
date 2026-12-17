@@ -1,0 +1,11 @@
+[package]
+name = "atto-harness"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[workspace]
+resolver = "2"
+
+[dependencies]
+atto-studio-protocol = { git = "https://github.com/atto-studio/atto-studio-protocol.rs.git", rev = "0f5a6195a779e31abfe0983cf82263fa9314ea54" }
