@@ -2,7 +2,7 @@
 
 Model-independent agent harness for [Atto Studio](https://github.com/atto-studio).
 
-> Status: local hardened scaffold of the model-independent inference/tool loop, verified with deterministic scripted providers. Nothing is published; remote CI and non-host platforms are NOT_EXECUTED.
+> Status: local hardened scaffold of the model-independent inference/tool loop, verified with deterministic scripted providers. Nothing is published; Linux CI passed on GitHub Actions; Windows and other non-host platforms are NOT_EXECUTED.
 
 ## Implementation status
 
@@ -36,14 +36,14 @@ cargo test --all-targets --all-features
 | Formatting: `cargo fmt --all -- --check` | VERIFIED (pass) |
 | Lints: `cargo clippy --all-targets --all-features -- -D warnings` | VERIFIED (pass) |
 | Tests: `cargo test --all-targets --all-features` | VERIFIED (14 passed, 0 failed) |
-| GitHub Actions CI on remote runners | NOT_EXECUTED (workflow added; no remote run observed at verification time) |
-| Linux and Windows builds/tests | NOT_EXECUTED (not run) |
+| GitHub Actions CI on `ubuntu-latest` | VERIFIED (run 50700507395 passed for revision `b49416c0e16e909ca7033690748a5af82fe383fb`) |
+| Windows builds/tests | NOT_EXECUTED (no Windows runner configured) |
 
 ## Known limitations and non-claims
 
 - Only the deterministic scripted provider is implemented; live provider adapters and network calls are NOT_EXECUTED.
 - No desktop dependencies or UI exist in this crate.
-- Linux/Windows execution and remote GitHub Actions CI are NOT_EXECUTED.
+- Linux CI passed on GitHub Actions; Windows execution is NOT_EXECUTED.
 
 
 ## Scope and ownership
