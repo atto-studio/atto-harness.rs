@@ -25,6 +25,70 @@ pub const MAX_TOOL_OUTPUT_BYTES: usize = 65_536;
 /// Maximum tools in a registry.
 pub const MAX_TOOLS: usize = 256;
 
+/// Stop reasons for the bounded single-turn proposal contract retained from
+/// the earlier prototype. The full loop reports richer outcomes in
+/// [`HarnessReport`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Stop {
+    /// The turn was cancelled before inference.
+    Cancelled,
+    /// The caller's remaining turn budget was exhausted.
+    Budget,
+    /// The model produced no response for the turn.
+    Empty,
+    /// The proposed replacement exceeded the configured byte bound.
+    TooLarge,
+}
+
+/// A whole-buffer replacement proposed by the bounded single-turn contract.
+/// The host retains authority to apply it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Patch {
+    /// Target document identifier.
+    pub document: u64,
+    /// Revision the replacement was computed against.
+    pub revision: u64,
+    /// Complete replacement text.
+    pub replacement: String,
+}
+
+/// Run one bounded model turn and return an edit proposal without applying it.
+///
+/// Chunk order and host budgets precede inference: an inactive turn is
+/// `Cancelled`, a zero budget is `Budget`, and the budget is decremented before
+/// pulling from the model. This compatibility contract is used alongside the
+/// full [`Harness`] loop.
+///
+/// # Errors
+///
+/// Returns [`Stop`] when the turn is cancelled, has no budget, the model yields
+/// no replacement, or the replacement exceeds `max_bytes`.
+pub fn propose(
+    model: &mut impl Iterator<Item = String>,
+    document: u64,
+    revision: u64,
+    active: bool,
+    remaining: &mut usize,
+    max_bytes: usize,
+) -> Result<Patch, Stop> {
+    if !active {
+        return Err(Stop::Cancelled);
+    }
+    if *remaining == 0 {
+        return Err(Stop::Budget);
+    }
+    *remaining -= 1;
+    let replacement = model.next().ok_or(Stop::Empty)?;
+    if replacement.len() > max_bytes {
+        return Err(Stop::TooLarge);
+    }
+    Ok(Patch {
+        document,
+        revision,
+        replacement,
+    })
+}
+
 /// Cooperative cancellation token.
 #[derive(Debug, Clone, Default)]
 pub struct CancelToken {

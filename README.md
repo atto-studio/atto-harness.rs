@@ -9,6 +9,7 @@ Model-independent agent harness for [Atto Studio](https://github.com/atto-studio
 - Streaming inference loop over an adapter boundary with a deterministic `ScriptedProvider` for tests and replay.
 - Typed tool schema validation and per-call authorization before execution; malformed tool arguments fail closed.
 - Budgets for steps/tokens/output, cooperative cancellation, checkpoints and replayable event records.
+- Compatibility `propose` single-turn contract and `Stop` reasons from the earlier prototype; the host retains authority to apply the returned `Patch`.
 - Ambiguous side-effecting tool calls are not retried; retryable and non-retryable provider failures are distinguished.
 
 ## Build and test

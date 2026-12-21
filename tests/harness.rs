@@ -467,3 +467,23 @@ fn authorizer_receives_exact_request() {
         vec!["read_file".to_string()]
     );
 }
+
+#[test]
+fn prototype_proposal_cancellation_and_budget_precede_inference() {
+    use atto_harness::{propose, Stop};
+
+    let mut model = std::iter::once("abc".to_owned());
+    let mut budget = 1;
+    assert_eq!(
+        propose(&mut model, 1, 0, false, &mut budget, 2),
+        Err(Stop::Cancelled)
+    );
+    assert_eq!(
+        propose(&mut model, 1, 0, true, &mut budget, 2),
+        Err(Stop::TooLarge)
+    );
+    assert_eq!(
+        propose(&mut model, 1, 0, true, &mut budget, 2),
+        Err(Stop::Budget)
+    );
+}
