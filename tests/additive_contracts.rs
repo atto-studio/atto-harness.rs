@@ -105,10 +105,10 @@ fn harness_completes_text_only_run() {
     let report = harness().run(&mut provider, "say hi");
     assert_eq!(report.status, RunStatus::Completed);
     assert_eq!(report.text, "hello world");
-    assert!(report.events.iter().any(|e| matches!(
-        e,
-        HarnessEvent::TurnStarted { turn: 0 }
-    )));
+    assert!(report
+        .events
+        .iter()
+        .any(|e| matches!(e, HarnessEvent::TurnStarted { turn: 0 })));
 }
 
 #[test]
