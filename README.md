@@ -2,11 +2,49 @@
 
 Model-independent agent harness for [Atto Studio](https://github.com/atto-studio).
 
-**Rust prototype.** A bounded model turn produces an edit proposal. The host retains authority to apply it. The broader capabilities and acceptance criteria below remain design goals.
+> Status: local hardened scaffold of the model-independent inference/tool loop, verified with deterministic scripted providers. Nothing is published; Linux CI passed on GitHub Actions; Windows and other non-host platforms are NOT_EXECUTED.
 
-## Local checks
+## Implementation status
 
-With stable Rust and Cargo installed, run `cargo test --all-targets` from the repository root. The first build fetches pinned Git dependencies.
+- Streaming inference loop over an adapter boundary with a deterministic `ScriptedProvider` for tests and replay.
+- Typed tool schema validation and per-call authorization before execution; malformed tool arguments fail closed.
+- Budgets for steps/tokens/output, cooperative cancellation, checkpoints and replayable event records.
+- Compatibility `propose` single-turn contract and `Stop` reasons from the earlier prototype; the host retains authority to apply the returned `Patch`.
+- Ambiguous side-effecting tool calls are not retried; retryable and non-retryable provider failures are distinguished.
+
+## Build and test
+
+Use a current stable Rust toolchain (verified with rustc/cargo 1.98.0):
+
+```sh
+cargo fmt --all -- --check
+cargo clippy --all-targets --all-features -- -D warnings
+cargo test --all-targets --all-features
+```
+
+## Verification record
+
+- Date: 2026-12-20
+- Platform: macOS 26.6.2 arm64 (Apple Silicon)
+- Toolchain: rustc 1.98.0 (88d9e12ae 2026-08-18), cargo 1.98.0 (797e8a9bc 2026-08-05)
+- Implementation revision: `acbf11c4de7ceb2f60c1c5b28a1bfe518c775144` (this README status update is the following documentation-only commit)
+- Source audit: no `LICENSE` file added (licensing pending); `#![forbid(unsafe_code)]`; crate lints deny `clippy::all` and `missing_docs`; shell-interpolation greps clean; `src` has no `unwrap`/`expect` (test code uses `expect` only in tests).
+- Evidence labels: `VERIFIED` = command executed locally with the stated outcome; `FAILED` = executed and failed (none at final verification); `NOT_EXECUTED` = not run or not available.
+
+| Check | Outcome |
+| --- | --- |
+| Formatting: `cargo fmt --all -- --check` | VERIFIED (pass) |
+| Lints: `cargo clippy --all-targets --all-features -- -D warnings` | VERIFIED (pass) |
+| Tests: `cargo test --all-targets --all-features` | VERIFIED (14 passed, 0 failed) |
+| GitHub Actions CI on `ubuntu-latest` | VERIFIED (run 50700507395 passed for revision `b49416c0e16e909ca7033690748a5af82fe383fb`) |
+| Windows builds/tests | NOT_EXECUTED (no Windows runner configured) |
+
+## Known limitations and non-claims
+
+- Only the deterministic scripted provider is implemented; live provider adapters and network calls are NOT_EXECUTED.
+- No desktop dependencies or UI exist in this crate.
+- Linux CI passed on GitHub Actions; Windows execution is NOT_EXECUTED.
+
 
 ## Scope and ownership
 
