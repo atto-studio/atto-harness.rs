@@ -13,6 +13,7 @@
 
 pub mod actor_runtime;
 pub mod stackless;
+pub mod workers;
 
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
