@@ -50,10 +50,9 @@ Three consequences worth pinning (all covered in `tests/contract.rs`):
 - `model` is a generic iterator, not a concrete provider: `Scripted` in
   tests, a real client later. See the models crate's architecture notes.
 - `document`/`revision` are passed through into the `Patch` untouched — the
-  harness does not validate them; the protocol crate does at commit time.
-- `active` is a `bool`, not a `&Session`: the harness depends only on
-  protocol, and the host decides what "active" means (today:
-  `session.active()`).
+  harness does not validate them; the host does at commit time.
+- `active` is a `bool`, not a `&Session`: the harness has no dependencies of
+  its own, and the host decides what "active" means.
 - `remaining` is `&mut usize` rather than a budget object: the loop's only
   state is a countdown, and callers keep it.
 
@@ -62,12 +61,14 @@ Three consequences worth pinning (all covered in `tests/contract.rs`):
 - **One proposal per call.** The loop is driven by the caller; this crate
   never iterates for you.
 - **Byte limits.** `max_bytes` compares against `replacement.len()` (UTF-8
-  bytes), consistent with the protocol crate's `TooLarge`.
+  bytes); exceeding it is `Stop::TooLarge` and consumes budget.
 - **Empty replacement is legal.** The harness enforces an upper bound only;
   clearing a document is an ordinary proposal.
 
 ## Consumers
 
-- `atto-code.rs` — `preview` runs exactly one `propose` with budget 1 and a
-  4096-byte ceiling.
-- `atto-studio-integration.rs` — full sessions across the six-crate graph.
+- `atto-code.rs` — `preview` enforces the same 4096-byte replacement ceiling
+  (`MAX_PREVIEW_BYTES`) on coding-task file replacements, the same byte rule
+  `propose` applies through `max_bytes`.
+- `atto-studio-integration.rs` — the smoke suite pins `atto-harness.rs` as a
+  component and qualifies its unavailable-backend path as `NOT_EXECUTED`.
