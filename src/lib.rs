@@ -12,6 +12,7 @@
 #![deny(missing_docs)]
 
 pub mod actor_runtime;
+pub mod stackless;
 
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
