@@ -156,6 +156,8 @@ pub struct Frame {
     /// A completion value was pushed by [`Frame::resume`]; the frame is
     /// runnable again even though its state is still `Suspended`.
     resumed: bool,
+    /// Index of the next suspension point in the program.
+    suspension_index: usize,
 }
 
 impl Frame {
@@ -171,6 +173,7 @@ impl Frame {
             resources: Vec::new(),
             live_locals: BTreeSet::new(),
             resumed: false,
+            suspension_index: 0,
         }
     }
 
@@ -188,7 +191,6 @@ impl Frame {
     ) -> Result<StepOutcome, FrameError> {
         self.continuation.run()?;
         self.resumed = false;
-        let mut suspension_ordinal = 0usize;
         loop {
             let Some(&instr) = program.instrs.get(self.pc) else {
                 return Err(FrameError::BadPc);
@@ -215,8 +217,8 @@ impl Frame {
                     *slot = self.stack.pop().ok_or(FrameError::StackUnderflow)?;
                 }
                 Instr::Suspend => {
-                    self.live_locals = live.get(suspension_ordinal).cloned().unwrap_or_default();
-                    suspension_ordinal += 1;
+                    self.live_locals = live.get(self.suspension_index).cloned().unwrap_or_default();
+                    self.suspension_index += 1;
                     self.continuation.suspend()?;
                     return Ok(StepOutcome::Suspended);
                 }
