@@ -12,6 +12,7 @@
 #![deny(missing_docs)]
 
 pub mod actor_runtime;
+pub mod reactor;
 pub mod stackless;
 pub mod workers;
 

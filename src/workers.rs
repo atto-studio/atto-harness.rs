@@ -10,9 +10,8 @@
 //! * [`BufferPool`] — recycling of fixed-size buffers so hot paths do
 //!   not allocate per message.
 //!
-//! The full Wave 3 scope (NIO reactor, adaptive sizing, arena
-//! reclamation, metrics) remains open; this slice proves the bounding
-//! and ownership rules the reactor will depend on.
+//! The NIO reactor built on these primitives lives in [`crate::reactor`];
+//! adaptive sizing, arena reclamation, and metrics remain open.
 
 use std::collections::{BTreeMap, VecDeque};
 use std::sync::{Arc, Condvar, Mutex};
