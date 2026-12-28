@@ -11,6 +11,11 @@
 #![forbid(unsafe_code)]
 #![deny(missing_docs)]
 
+pub mod actor_runtime;
+pub mod reactor;
+pub mod stackless;
+pub mod workers;
+
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::fmt;
